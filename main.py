@@ -45,7 +45,10 @@ def main() -> None:
     # Failing loudly here is better than silently submitting something
     # the sealed scorer would reject on length alone.
     assert 1 <= len(text) <= 140, f"entry length {len(text)} outside 1-140"
-    assert "\n" not in text, "entry must be a single line"
+    assert text == ENTRY, "entry must not carry leading/trailing whitespace"
+    assert len(text.splitlines()) == 1, "entry must be exactly one line"
+    assert not any(c in text for c in "\n\r\t"), "entry must not contain newline or tab"
+    assert all(ord(c) >= 32 for c in text), "entry must not contain control characters"
     text.encode("utf-8")  # raises if the text is not encodable as UTF-8
 
     destination = choose_output_path()
